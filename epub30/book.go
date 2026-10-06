@@ -306,10 +306,11 @@ func (b *Book) AddCover(path string, mimetype string, src io.Reader, options int
 		opt = &EPubOptions{}
 	}
 
-   b.Package.Metadata.Metatag = append(b.Package.Metadata.Metatag, Metatag{
-      Name:    "cover",
-      Content: "cover",
-   })
+   // The EPUB2 <meta name="cover">, still required by Kindle, must reference
+   // the manifest id of the cover IMAGE; pointing it at the cover xhtml makes
+   // Kindle fall back to a generic cover. Only the image/* branch has a raster
+   // image item, the other branches keep referencing the xhtml.
+   coverMeta := "cover"
 
    if mimetype == "image/svg+xml" {
       svgcontent, err = ioutil.ReadAll(src)
@@ -339,6 +340,7 @@ func (b *Book) AddCover(path string, mimetype string, src io.Reader, options int
       if err != nil {
          return "", w, err
       }
+      coverMeta = id
 
       mimetype = "application/xhtml+xml"
       if opt.Width != 0 && opt.Height != 0 {
@@ -358,6 +360,11 @@ func (b *Book) AddCover(path string, mimetype string, src io.Reader, options int
    if err != nil {
       return "", w, err
    }
+
+   b.Package.Metadata.Metatag = append(b.Package.Metadata.Metatag, Metatag{
+      Name:    "cover",
+      Content: coverMeta,
+   })
 
    b.Package.Spine.Itemref = append(b.Package.Spine.Itemref, SpineItem{IDref: id, Linear: "yes"})
    b.Package.Guide.Reference = []Reference{Reference{Href: pathhtml, Type: "cover", Title: "Cover"}}
