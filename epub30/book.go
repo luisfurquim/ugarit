@@ -461,10 +461,14 @@ func (b *Book) AddTOC(gen ugarit.IndexGenerator, id string) (string, error) {
    } else {
       id, _, err = b.addFile(path, gen.GetMimeType(), r, id, &EPubOptions{}, nil)
    }
-   if err == nil {
+   if err == nil && gen.GetPropertyValue() == "nav" {
       // The TOC page reads BEFORE the content, printed-book order. Out of
       // the spine its placement is reader-defined (some append it at the
       // END of the book); first is the only deterministic choice.
+      // Only the XHTML nav goes in the spine: the epub2 NCX is not a
+      // content document (epubcheck: spine item without fallback), and
+      // Adobe Digital Editions (RMSDK) renders every chapter of a book with
+      // the NCX in the spine as one blank page.
       b.Package.Spine.Itemref = append([]SpineItem{{IDref: id}}, b.Package.Spine.Itemref...)
    }
 //   id, _, err = b.addFile(path, gen.GetMimeType(), r, id, &EPubOptions{}, []string{gen.GetPropertyValue()})
