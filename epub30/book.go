@@ -756,6 +756,23 @@ func (b *Book) AddMetadata(key, val string) {
    )
 }
 
+// AddContributor credits a person other than the author. id must be unique
+// in the package metadata; role, if not empty, is a MARC relator code
+// ("ill" illustrator, "cov" cover designer, "edt" editor...), recorded as
+// an EPUB 3 refinement: <meta refines="#id" property="role"
+// scheme="marc:relators">.
+func (b *Book) AddContributor(name, id, role string) {
+   b.Package.Metadata.Contributor = append(b.Package.Metadata.Contributor, Author{ID: id, Data: name})
+   if role != "" {
+      b.Package.Metadata.Metatag = append(b.Package.Metadata.Metatag, Metatag{
+         Refines:  "#" + id,
+         Property: "role",
+         Scheme:   "marc:relators",
+         Data:     role,
+      })
+   }
+}
+
 // Creates an index generator object
 func NewIndexGenerator(title ...string) (*IndexGenerator, error) {
    var ig IndexGenerator

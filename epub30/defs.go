@@ -83,6 +83,10 @@ type Metadata struct {
    Language   []string     `xml:"dc:language"`
    Identifier []Identifier `xml:"dc:identifier"`
    Creator    []Author     `xml:"dc:creator"`
+   // Contributor: other people credited in the book (illustrator, cover
+   // designer...). Give each an ID and refine it with a Metatag
+   // {Refines: "#id", Property: "role", Scheme: "marc:relators", Data: "cov"}.
+   Contributor []Author    `xml:"dc:contributor"`
    Publisher  []string     `xml:"dc:publisher"`
    Date       []Date       `xml:"dc:date"`
    Signature  *Signature   `xml:"link,omitempty"`
@@ -98,6 +102,7 @@ type Identifier struct {
 
 // Author
 type Author struct {
+   ID     string `xml:"id,attr,omitempty"` // target of Metatag.Refines (EPUB 3 roles)
    Role   string `xml:"role,attr,omitempty"`
    FileAs string `xml:"file-as,attr,omitempty"`
    Data   string `xml:",chardata"`
@@ -119,7 +124,9 @@ type Signature struct {
 type Metatag struct {
    Name     string `xml:"name,attr,omitempty"`
    Langattr string `xml:"xml:lang,attr,omitempty"`
+   Refines  string `xml:"refines,attr,omitempty"` // "#id" of the element it describes
    Property string `xml:"property,attr,omitempty"`
+   Scheme   string `xml:"scheme,attr,omitempty"`
    Content  string `xml:"content,attr,omitempty"`
    Data     string `xml:",chardata"`
 }
