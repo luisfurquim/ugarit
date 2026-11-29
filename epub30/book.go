@@ -778,6 +778,20 @@ func NewIndexGenerator(title ...string) (*IndexGenerator, error) {
    return &ig, nil
 }
 
+// SetHeading puts a visible heading (h1) at the top of the TOC nav, before
+// the list — e.g. "Sumário". Calling it again replaces the text.
+func (gen *IndexGenerator) SetHeading(text string) {
+   var h1 *goquery.Selection
+
+   h1 = gen.doc.Find("nav#toc > h1")
+   if h1.Length() > 0 {
+      h1.SetText(text)
+      return
+   }
+   gen.doc.Find("nav#toc").PrependHtml("<h1></h1>")
+   gen.doc.Find("nav#toc > h1").SetText(text)
+}
+
 // AddLandmark appends one entry to the landmarks nav. The cover landmark
 // is added automatically by AddTOC when the book has a cover; callers may
 // add others (titlepage, bodymatter, bibliography...).
